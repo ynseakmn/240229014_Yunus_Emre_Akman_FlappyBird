@@ -3,7 +3,7 @@
 // Boruların konumunu, boyutunu ve rengini ayarlar
 Pipe::Pipe(float xPozisyonu, float boslukY, float boslukBoyutu) {
     hiz = 3.0f; // Borunun sola doğru kayma hızı
-    gecildiMi = false; // Boru ilk oluştuğunda henüz geçilmemiştir
+    gecildiMi = false; // Skoru sadece 1 kere artırmak için kullanılır
 
     // Üst boru ayarları
     ustBoru.setSize(sf::Vector2f(50.f, boslukY)); 
@@ -17,22 +17,22 @@ Pipe::Pipe(float xPozisyonu, float boslukY, float boslukBoyutu) {
     altBoru.setPosition(sf::Vector2f(xPozisyonu, altBoruY));
 }
 
-void Pipe::guncelle() {
+void Pipe::guncelle() {// Boruları sola kaydırır
     ustBoru.move(sf::Vector2f(-hiz, 0.f));
     altBoru.move(sf::Vector2f(-hiz, 0.f));
 }
 
-void Pipe::ciz(sf::RenderWindow& pencere) {
+void Pipe::ciz(sf::RenderWindow& pencere) {// Boruları ekrana çizer
     pencere.draw(ustBoru);
     pencere.draw(altBoru);
 }
 
-bool Pipe::ekrandanCiktiMi() {
+bool Pipe::ekrandanCiktiMi() {// Boruların tamamen ekrandan çıkıp çıkmadığını kontrol eder
     return ustBoru.getPosition().x + ustBoru.getSize().x < 0;
 }
 
-sf::FloatRect Pipe::getUstBounds() { return ustBoru.getGlobalBounds(); }
-sf::FloatRect Pipe::getAltBounds() { return altBoru.getGlobalBounds(); }
+sf::FloatRect Pipe::getUstBounds() { return ustBoru.getGlobalBounds(); }// Çarpışma kontrolü için üst borunun sınırlarını döndürür
+sf::FloatRect Pipe::getAltBounds() { return altBoru.getGlobalBounds(); }// Çarpışma kontrolü için alt borunun sınırlarını döndürür
 
 //Skoru sadece 1 kere artırmak için kullanılır
 bool Pipe::isGecildi() { return gecildiMi; }

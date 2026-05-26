@@ -27,6 +27,19 @@ void Kus::zipla() {
 void Kus::guncelle() {
     velocity += gravity;                                
     kusSprite.move(sf::Vector2f(0.f, velocity)); // Kuşun düşme hızını ve konumunu günceller
+
+   if (velocity < 0) {
+    // SFML 3'te açı oluşturmanın kesin yolu: sf::degrees() fonksiyonudur
+    kusSprite.setRotation(sf::degrees(-20.f)); 
+} else {
+    float yeniAci = velocity * 4.f;// Hız arttıkça kuşun aşağı bakma açısı artar
+    if (yeniAci > 20.f) yeniAci = 20.f;
+    
+    // Küçük harfle sf::degrees kullanarak float'ı sf::Angle'a çeviriyoruz
+    kusSprite.setRotation(sf::degrees(yeniAci));
+}
+
+
 }
 
 // Kuşu oyun penceresine çizer.

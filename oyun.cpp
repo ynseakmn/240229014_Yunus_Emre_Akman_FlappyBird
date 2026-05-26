@@ -13,6 +13,16 @@ Oyun::Oyun() : pencere(sf::VideoMode({800, 600}), "Flappy Bird KOU"), oyunBitti(
     if (!birdUpTex.loadFromFile("bird_up.png")) {
         std::cout << "HATA: bird_up.png yuklenemedi! Klasoru kontrol et." << std::endl;// Eğer resim yüklenemezse hata mesajı verir
     }
+
+    if (!birdUpTex.loadFromFile("bird_up.png")) {
+        std::cout << "HATA: bird_up.png yuklenemedi! Klasoru kontrol et." << std::endl;
+    } // Eğer resim yüklenemezse hata mesajı verir
+
+
+
+    birdUpTex.setSmooth(true);
+    birdUpTex.setRepeated(false);
+
     kus.dokulariBagla(birdUpTex); // Kuşa resmi bağlar
 
     std::cout << "[DEBUG] Font yukleniyor..." << std::endl;// Font yükleme işlemi sırasında hata kontrolü yapar ve yazıları hazırlar

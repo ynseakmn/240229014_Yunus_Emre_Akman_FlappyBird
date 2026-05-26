@@ -4,16 +4,18 @@
 #include <SFML/Graphics.hpp>
 #include <SFML/Window.hpp>
 #include <optional>
-#include <vector>    // Boruları bir listede tutmak için eklendi
-#include <cstdlib>   // Rastgele sayı üretmek (rand) için eklendi
+#include <vector>    // Boruları bir listede tutmak için 
+#include <cstdlib>   // Rastgele sayı üretmek (rand) için
 #include "bird.hpp"  // Kuş oyunda
 #include "pipe.hpp"  // Boru sınıfını oyuna dahil ettik
 
 class Oyun {
 private:
-    sf::RenderWindow pencere; // Oyunu oynadığımız ana ekran
-    Kus kus;                  // Oyunun ana karakteri
-    
+    sf::RenderWindow pencere;
+
+    sf::Texture birdUpTex; // Kuşun şapkalı resmini hafızada tutacak olan doku nesnesi
+    Kus kus;               // Bizim noktayla çalışan düz kuş nesnesi
+
     std::vector<Pipe> borular; // Ekranda görünen tüm boruları tutan dinamik liste
     sf::Clock boruZamanlayici; // Yeni boru üretme süresini ölçecek saat
     
@@ -26,9 +28,9 @@ private:
     std::optional<sf::Text> yenidenBaslaYazisi; // Yeniden başlama talimatı verir
 
     void olaylari_isle();     // Klavye ve fare tıklamaları
-    void guncelle();          // Fiziği ve durumları hesaplıyor
-    void ciz();               // Görüntüleri yansıtıyor
-    void sifirla();           // Çarpınca oyunu baştan başlatmak için
+    void guncelle();          // Fiziği ve durumları hesaplar
+    void ciz();               // Görüntüleri yansıtır
+    void sifirla();           // Çarpınca oyunu baştan başlatır
 
 public:
     Oyun();                   // Kurucu 
