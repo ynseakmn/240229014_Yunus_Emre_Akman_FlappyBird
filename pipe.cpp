@@ -61,8 +61,9 @@ bool Pipe::ekrandanCiktiMi() { // Boruların tamamen ekrandan çıkıp çıkmad�
     return ustBoru.getPosition().x + ustBoru.getSize().x < 0;
 }
 
-sf::FloatRect Pipe::getUstBounds() { return ustBoru.getGlobalBounds(); }
-sf::FloatRect Pipe::getAltBounds() { return altBoru.getGlobalBounds(); }
+sf::FloatRect Pipe::getUstBounds() { return ustBaslik.getGlobalBounds(); }// Çarpışma kontrolü için üst borunun sınırlarını döndürür
+sf::FloatRect Pipe::getAltBounds() { return altBaslik.getGlobalBounds(); }// Çarpışma kontrolü için alt borunun sınırlarını döndürür
 
+//Skoru sadece 1 kere artırmak için kullanılır
 bool Pipe::isGecildi() { return gecildiMi; }
 void Pipe::setGecildi() { gecildiMi = true; }
