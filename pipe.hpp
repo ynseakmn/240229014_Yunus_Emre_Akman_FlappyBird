@@ -4,7 +4,7 @@
 
 class Pipe {
 private:
-    // 🎯 BURAYI GÜNCELLEDİK: ustBaslik ve altBaslik dikdörtgenlerini ekledik
+    //  ustBaslik ve altBaslik dikdörtgenleri eklendi
     sf::RectangleShape ustBoru, altBoru;     // Üst ve alt engeller (Gövdeler)
     sf::RectangleShape ustBaslik, altBaslik; // Üst ve alt boruların 3D başlıkları
     
