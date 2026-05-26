@@ -4,9 +4,12 @@
 
 class Pipe {
 private:
-    sf::RectangleShape ustBoru, altBoru; // Üst ve alt engeller
-    float hiz;                           // Sola kayma hızı
-    bool gecildiMi;                      
+    // 🎯 BURAYI GÜNCELLEDİK: ustBaslik ve altBaslik dikdörtgenlerini ekledik
+    sf::RectangleShape ustBoru, altBoru;     // Üst ve alt engeller (Gövdeler)
+    sf::RectangleShape ustBaslik, altBaslik; // Üst ve alt boruların 3D başlıkları
+    
+    float hiz;                               // Sola kayma hızı
+    bool gecildiMi;                        
 public:
     Pipe(float xPozisyonu, float boslukY, float boslukBoyutu); // Kurucu
     void guncelle();                     // Her karede sola kaydırır
