@@ -1,29 +1,23 @@
-#ifndef KUS_HPP
-#define KUS_HPP
+#ifndef BIRD_HPP
+#define BIRD_HPP
 
 #include <SFML/Graphics.hpp>
 
 class Kus {
-    
 private:
-    sf::Texture bosGeciciTex;   // SFML 3'ün boş sprite'ı delmek için kullanacağımız doku
-    sf::Sprite kusSprite;       // Eski kusSekli yerine artık resmi olan düz sprite nesnesi
-    const sf::Texture* texUp;   // Yükleyeceğimiz kuş resminin RAM'deki adresini tutar
-
-    float velocity;
-    float gravity;
-    float jumpHeight;
+    sf::Texture* doku;    // Kuşun görselini hafızada tutar (Pointer)
+    sf::Sprite* sprite;   // Görseli ekranda konumlandırır ve çizer (Pointer)
+    float yercekimi;      // Kuşun aşağı düşme ivmesi
+    float hiz;            // Kuşun anlık dikey hızı
+    float ziplaGucu;      // Boşluk tuşuna basıldığında yukarı fırlama gücü
 
 public:
-    Kus(); 
-    // Kuş ilk açıldığında oyun.cpp'den gelecek olan resmi bu fonksiyonla kuşa bağlar
-    void dokulariBagla(const sf::Texture& up); 
-    
-    void zipla();
+    Kus();
+    ~Kus(); // Bellek temizliği için yıkıcı fonksiyon
     void guncelle();
+    void zipla();
     void ciz(sf::RenderWindow& pencere);
-    sf::FloatRect getBounds();
-    void yenidenBasla();
+    sf::FloatRect getBounds() const; // Çarpışma kutusunu (hitbox) döner
 };
 
 #endif

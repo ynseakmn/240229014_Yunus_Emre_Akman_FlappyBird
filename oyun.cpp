@@ -1,77 +1,85 @@
 #include "oyun.hpp"
 #include <ctime> 
-#include <iostream> // Skoru terminale yazdırır
+#include <cstdio>  
 #include <string>   // Sayıları yazıya (string) çevirir
 
 // Kurucuda oyunBitti değişkenini false ve skoru 0 ile başlatır
-Oyun::Oyun() : pencere(sf::VideoMode({800, 600}), "Flappy Bird KOU"), oyunBitti(false), skor(0) {
-    std::cout << "[DEBUG] Oyun baslatiliyor... Pencere acildi." << std::endl;
-    pencere.setFramerateLimit(60);// FPS'i 60 ile sınırlayarak oyunun her bilgisayarda aynı hızda çalışmasını sağlar
+// VideoMode artık süslü parantez içine alınır!
+Oyun::Oyun() : pencere(sf::VideoMode({800, 600}), "Flappy Bird KOU"), oyunBitti(false), skor(0), enYuksekSkor(0) {
+    pencere.setFramerateLimit(60); // FPS'i 60 ile sınırlayarak oyunun her bilgisayarda aynı hızda çalışmasını sağlar
     srand(time(NULL)); // Rastgelelik sağlar
 
-    // Resimleri diskten yüklüyoruz ve kuşa sadece tek bir resim emanet ediyoruz
-    if (!birdUpTex.loadFromFile("bird_up.png")) {
-        std::cout << "HATA: bird_up.png yuklenemedi! Klasoru kontrol et." << std::endl;// Eğer resim yüklenemezse hata mesajı verir
-    }
-
-    if (!birdUpTex.loadFromFile("bird_up.png")) {
-        std::cout << "HATA: bird_up.png yuklenemedi! Klasoru kontrol et." << std::endl;
-    } // Eğer resim yüklenemezse hata mesajı verir
-
-
-
-    birdUpTex.setSmooth(true);
-    birdUpTex.setRepeated(false);
-
-    kus.dokulariBagla(birdUpTex); // Kuşa resmi bağlar
-
-    std::cout << "[DEBUG] Font yukleniyor..." << std::endl;// Font yükleme işlemi sırasında hata kontrolü yapar ve yazıları hazırlar
-    
+    // SFML 3.0'ın modern font yükleme mekanizması
     if (!font.openFromFile("font.ttf")) {
-        std::cout << "HATA: font.ttf dosyasi bulunamadi! Klasoru kontrol et." << std::endl;// Eğer font yüklenemezse hata mesajı verir
-    } else {
-        std::cout << "[DEBUG] Font basariyla yuklendi! Yazilar hazirlaniyor..." << std::endl;// Font başarıyla yüklendiğinde yazıları hazırlar
-        
-        // FONT VE YAZI AYARLARI 
-        skorYazisi.emplace(font);
-        oyunBittiYazisi.emplace(font);
-        yenidenBaslaYazisi.emplace(font); // Alt metni hafızada oluşturur
-
-        // SKOR YAZISI AYARLARIN (Kırmızı ve 50 punto)
-        skorYazisi->setString("0");                  
-        skorYazisi->setCharacterSize(50);            
-        skorYazisi->setFillColor(sf::Color::Red);  
-        skorYazisi->setPosition({10.f, 10.f});       
-
-        // OYUN BİTTİ YAZISI AYARLARIN (Büyük ve Kırmızı)
-        oyunBittiYazisi->setString("OYUN BITTI!");
-        oyunBittiYazisi->setCharacterSize(100);
-        oyunBittiYazisi->setFillColor(sf::Color::Red);
-        oyunBittiYazisi->setPosition({200.f, 150.f}); 
-
-        // YENİDEN BAŞLA YAZISI AYARLARI
-        yenidenBaslaYazisi->setString("Yeniden baslamak icin Space'e basin");
-        yenidenBaslaYazisi->setCharacterSize(30);
-        yenidenBaslaYazisi->setFillColor(sf::Color::White); // Ekranda okunaklı olması için beyaz
-        yenidenBaslaYazisi->setPosition({210.f, 280.f}); // 100 puntoluk büyük yazının tam altına hizalar
-        
-        std::cout << "[DEBUG] Yazilar hazir! Oyun dongusune geciliyor." << std::endl;
+        printf("HATA: font.ttf dosyasi bulunamadi!\n");
     }
+    
+    // Kuş ve Yazı nesneleri güvenli bir şekilde heap üzerinde oluşturuluyor
+    kus = new Kus();
+
+    arkaPlanDoku = new sf::Texture();
+if (!arkaPlanDoku->loadFromFile("./background.png")) {
+    printf("HATA: background.png yuklenemedi!\n");
+}
+arkaPlanSprite = new sf::Sprite(*arkaPlanDoku);
+// Görselinin boyutuna göre buradaki oranları değiştirebilirsin kanki
+arkaPlanSprite->setScale({1.0f, 1.0f});
+arkaPlanSprite->setScale({ 800.f / arkaPlanDoku->getSize().x, 600.f / arkaPlanDoku->getSize().y });
+
+    skorYazisi = new sf::Text(font);
+    oyunBittiYazisi = new sf::Text(font);
+    yenidenBaslaYazisi = new sf::Text(font);
+    enYuksekSkorYazisi = new sf::Text(font);
+
+    // Skor yazısının ekrandaki görsel ayarları
+    skorYazisi->setString("0");                  // Başlangıçta 0 yazar
+    skorYazisi->setCharacterSize(50);            // Yazı boyutu
+    skorYazisi->setFillColor(sf::Color::White);  // Yazı rengi beyaz 
+    skorYazisi->setPosition({10.f, 10.f});       // Sol üst köşede durur
+
+    enYuksekSkorYazisi->setString("BEST: 0");
+    enYuksekSkorYazisi->setCharacterSize(30);
+    enYuksekSkorYazisi->setFillColor(sf::Color::Yellow); // Altın sarısı rekor rengi
+    enYuksekSkorYazisi->setPosition({630.f, 15.f}); // Sağ üst köşede durur
+
+    // Oyun Bitti Yazısı Ayarları
+    oyunBittiYazisi->setString("OYUN BITTI");
+    oyunBittiYazisi->setCharacterSize(60);
+    oyunBittiYazisi->setFillColor(sf::Color::Red); // Dikkat çekmesi için kırmızı renk
+    float bittiX = (800.f - oyunBittiYazisi->getGlobalBounds().size.x) / 2.f;// Oyun bitti yazısını tam ortaya hizalar
+    oyunBittiYazisi->setPosition({bittiX, 200.f});
+
+    // Yeniden Başlat Yazısı Ayarları
+    yenidenBaslaYazisi->setString("Yeniden Baslamak Icin SPACE'e Bas");
+    yenidenBaslaYazisi->setCharacterSize(25);
+    yenidenBaslaYazisi->setFillColor(sf::Color::White); // Beyaz renk kontrastı
+    float yenidenX = (800.f - yenidenBaslaYazisi->getGlobalBounds().size.x) / 2.f;// Yeniden başlat yazısını da tam ortaya hizalar
+    yenidenBaslaYazisi->setPosition({yenidenX, 300.f});
+}
+
+// Bellek sızıntısını önlemek için yıkıcı fonksiyon
+Oyun::~Oyun() {
+    delete kus;
+    delete skorYazisi;
+    delete oyunBittiYazisi;
+    delete yenidenBaslaYazisi;
+    delete enYuksekSkorYazisi;
+    delete arkaPlanSprite;
+    delete arkaPlanDoku;
 }
 
 // Oyunu sıfırlar
 void Oyun::sifirla() {
-    // Kuşu başlangıç pozisyonuna ve durumuna geri getirir
-    kus.yenidenBasla(); 
-
+    delete kus;                // Eski kuşu hafızadan sil
+    kus = new Kus();           // Yeni kuşu tertemiz baştan oluştur
     borular.clear();           // Ekrandaki tüm boruları siler
     boruZamanlayici.restart(); // Zamanlayıcıyı baştan başlatır
     oyunBitti = false;         // Oyunu devam ettir
     skor = 0;                  // Oyun sıfırlandığında skor da sıfırlanır
-    if (skorYazisi) skorYazisi->setString("0"); // Oyun sıfırlanınca ekrandaki yazı da sıfırlanır
+    skorYazisi->setString("0"); // Oyun sıfırlanınca ekrandaki yazı da sıfırlanır
 }
 
-void Oyun::calistir() {// Oyun döngüsü: pencere açık olduğu sürece çalışır
+void Oyun::calistir() {
     while (pencere.isOpen()) {
         olaylari_isle();
         guncelle();
@@ -79,7 +87,8 @@ void Oyun::calistir() {// Oyun döngüsü: pencere açık olduğu sürece çalı
     }
 }
 
-void Oyun::olaylari_isle() {// Olayları işler: pencere kapatma, klavye girişi vb.
+void Oyun::olaylari_isle() {
+    // SFML 3.0'ın modern olay işleme mekanizması (std::optional ile)
     while (const std::optional olay = pencere.pollEvent()) {
         if (olay->is<sf::Event::Closed>()) {
             pencere.close();
@@ -90,83 +99,85 @@ void Oyun::olaylari_isle() {// Olayları işler: pencere kapatma, klavye girişi
                 if (oyunBitti) {
                     sifirla(); 
                 } else {
-                    kus.zipla(); 
+                    kus->zipla(); 
                 }
             }
         }
     }
 }
 
-void Oyun::guncelle() { // Oyun durumunu günceller: kuşun hareketi, boruların hareketi, çarpışmalar, skor vb.
-    // Eğer oyun bittiyse hiçbir şeyin yerini değiştirmez, kuşu aşağı düşürme yerinde dondur!
+void Oyun::guncelle() { 
+    // Eğer oyun bittiyse hiçbir şeyin yerini değiştirmez
     if (oyunBitti) return; 
 
-    kus.guncelle(); // Kuşun konumunu ve hızını günceller
+    kus->guncelle(); 
 
-    sf::FloatRect kusKutusu = kus.getBounds();
+    sf::FloatRect kusKutusu = kus->getBounds();
 
-    // Kuş ekrandan düşerse veya tavanı aşarsa oyunu bitir
+    // Kuşun ekranın üstünden veya altından çıkıp yanma kontrolü (SFML 3.0 position/size yapısı)
     if (kusKutusu.position.y + kusKutusu.size.y > 600.f || kusKutusu.position.y < 0.f) {
         oyunBitti = true;
     }
 
-    // Belirli aralıklarla (1.5 saniye) yeni borular oluşturur
     if (boruZamanlayici.getElapsedTime().asSeconds() > 1.5f) {
+        // Üst borunun yüksekliği rastgele 100 ile 300 piksel arası
         float rastgeleY = (rand() % 200) + 100.f;
+        
+        // Ekranın en sağına (X=800), rastgele deliğe sahip bir boru ekler
         borular.push_back(Pipe(800.f, rastgeleY, 150.f)); 
-        boruZamanlayici.restart(); 
+        
+        boruZamanlayici.restart(); // Saati sıfırlar
     }
 
-    // Listedeki tüm boruları sola kaydırır ve çarpışmaları denetler
+    // Listedeki tüm boruları sola kaydırır
     for (size_t i = 0; i < borular.size(); i++) {
         borular[i].guncelle();
 
-        // Kuşun gövdesinin tam orta noktasını hesaplar
-        float kusOrtaYeri = kusKutusu.position.x + (kusKutusu.size.x / 2.0f);
-        // Borunun sol başlangıç çizgisini alır
-        float boruSolKenari = borular[i].getUstBounds().position.x;
-
-        // EĞER kuşun yarısı henüz borunun sol kenarını GEÇMEDİYSE, çarpışmayı HİÇ KONTROL ETME!
-        if (kusOrtaYeri >= boruSolKenari) {
-            if (kusKutusu.findIntersection(borular[i].getUstBounds()) || 
-                kusKutusu.findIntersection(borular[i].getAltBounds())) {
-                oyunBitti = true; // Çarptık!
-            }
+        // Çarpışma kontrolü (SFML 3.0'da findIntersection ile)
+        if (kusKutusu.findIntersection(borular[i].getUstBounds()) || 
+            kusKutusu.findIntersection(borular[i].getAltBounds())) {
+            oyunBitti = true; // Çarptık!
         }
 
-        // Kuş boruyu tamamen geçtiğinde skoru arttırır
+        // Skor artırma kontrolü (SFML 3.0 position/size yapısı)
         if (!borular[i].isGecildi() && kusKutusu.position.x > borular[i].getUstBounds().position.x + borular[i].getUstBounds().size.x) {
-            skor++; 
-            borular[i].setGecildi(); 
-            if (skorYazisi) skorYazisi->setString(std::to_string(skor)); // Skoru ekrandaki yazıya yansıtır
+            skor++; // Skoru 1 artırır
+            borular[i].setGecildi(); // Bu borunun skorunu sadece 1 kere artırmak için işaretler
+            skorYazisi->setString(std::to_string(skor)); // Skoru ekrandaki yazıya ata
+
+            if (skor > enYuksekSkor) {
+                enYuksekSkor = skor;
+                enYuksekSkorYazisi->setString("BEST: " + std::to_string(enYuksekSkor));
+            }
+
+            printf("Guncel Skor: %d\n", skor); // Terminale güvenle yazar
         }
 
-        // Ekrandan çıkan boruları listeden silerek hafızayı temizler
+        // Eğer boru ekranın solundan tamamen çıktıysa onu listeden siler
         if (borular[i].ekrandanCiktiMi()) {
             borular.erase(borular.begin() + i);
-            i--; 
+            i--; // Listeden eleman sildiğimiz için sayacı bir geri alır
         }
-    } 
+    }
 }
 
 void Oyun::ciz() {
-    pencere.clear(sf::Color::Cyan); 
+    pencere.clear(sf::Color::Cyan); // Arka plan rengini gökyüzü mavisi yapar
+    pencere.draw(*arkaPlanSprite); // Her şeyden önce arka plan çizilir
     
     // Listedeki bütün boruları ekrana çizer
     for (size_t i = 0; i < borular.size(); i++) {
         borular[i].ciz(pencere);
     }
 
-    // Kuşu ekrana çizer
-    kus.ciz(pencere); 
+    kus->ciz(pencere);            // Kuşu ekrana çizer
+    pencere.draw(*skorYazisi);    // Skor yazısını sol üst köşeye çizer
+    pencere.draw(*enYuksekSkorYazisi); // En yüksek skor yazısını sağ üst köşeye çizer
 
-    // EĞER FONT YÜKLENDİYSE SKORU ÇİZER
-    if (skorYazisi) pencere.draw(*skorYazisi); 
-
-    // Eğer kuş bir yere çarptıysa yazıları ekrana çizer
+    // Eğer oyun bittiyse ekrana bitiş metinlerini basar
     if (oyunBitti) {
-        if (oyunBittiYazisi) pencere.draw(*oyunBittiYazisi);
-        if (yenidenBaslaYazisi) pencere.draw(*yenidenBaslaYazisi); 
+        pencere.draw(*oyunBittiYazisi);
+        pencere.draw(*yenidenBaslaYazisi);
     }
 
     pencere.display();
