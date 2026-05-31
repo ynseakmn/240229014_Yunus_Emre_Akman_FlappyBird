@@ -52,7 +52,7 @@ arkaPlanSprite->setScale({ 800.f / arkaPlanDoku->getSize().x, 600.f / arkaPlanDo
     // Yeniden Başlat Yazısı Ayarları
     yenidenBaslaYazisi->setString("Yeniden Baslamak Icin SPACE'e Bas");
     yenidenBaslaYazisi->setCharacterSize(25);
-    yenidenBaslaYazisi->setFillColor(sf::Color::White); // Beyaz renk kontrastı
+    yenidenBaslaYazisi->setFillColor(sf::Color::Yellow); // Altın sarısı renk kontrastı
     float yenidenX = (800.f - yenidenBaslaYazisi->getGlobalBounds().size.x) / 2.f;// Yeniden başlat yazısını da tam ortaya hizalar
     yenidenBaslaYazisi->setPosition({yenidenX, 300.f});
 }
