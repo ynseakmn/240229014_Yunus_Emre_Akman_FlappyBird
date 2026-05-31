@@ -1,35 +1,52 @@
 #include "bird.hpp"
+#include <cstdio>
 
-// Kuşun başlangıç değerlerini, rengini ve fizik kurallarını tanımlar.
+// Kurucu fonksiyon kuşun ilk ayarlarını yapar
 Kus::Kus() {
-    kusSekli.setRadius(20.f);                    // Kuşun boyutu (yarıçap)
-    kusSekli.setFillColor(sf::Color::Yellow);    // Kuşun rengi
-    kusSekli.setPosition(sf::Vector2f(100.f, 300.f)); // Ekranda doğacağı ilk koordinat (X, Y)
+    yercekimi = 0.6f;
+    hiz = 0.f;
+    ziplaGucu = -9.f;
 
-    velocity = 0.f;       // Başlangıç düşme hızı
-    gravity = 0.5f;       // Yerçekimi ivmesi 
-    jumpHeight = -10.f;   // Zıplama gücü 
+    // SFML nesneleri dinamik olarak heap üzerinde oluşturur
+    doku = new sf::Texture();
+    
+    // SFML 2.x standardı olan loadFromFile fonksiyonu
+    if (!doku->loadFromFile("./bird_up.png")) {
+        printf("HATA: bird_up.png yuklenemedi!\n");
+    }
+    
+    sprite = new sf::Sprite(*doku);
+    sprite->setScale({0.11f, 0.11f});    // Kuş boyutunu ayarlar
+    sprite->setPosition({100.f, 250.f}); // Başlangıç pozisyonu
 }
 
-// Kuşun zıplamasını sağlar.
-// Çağrıldığında yerçekimine karşı anlık bir yukarı yönlü hız uygular.
-void Kus::zipla() {
-    velocity = jumpHeight; 
+// Bellek sızıntısını önlemek için yıkıcı fonksiyon
+Kus::~Kus() {
+    delete sprite;
+    delete doku;
 }
 
-// Oyunun her karesinde kuşun konumunu ve hızını günceller.
 void Kus::guncelle() {
-    velocity += gravity;                        // Her karede hız yerçekimi kadar artar 
-    kusSekli.move(sf::Vector2f(0.f, velocity)); // Kuşu hesaplanan yeni hız değeriyle Y ekseninde hareket ettir
+    hiz += yercekimi;
+    sprite->move({0.f, hiz});
+
+    // Kuşun hızına göre dönme hareketi (Açı verme)
+    float aci = hiz * 3.f;
+    if (aci > 30.f) aci = 30.f;
+    if (aci < -30.f) aci = -30.f;
+    
+// SFML 2.5 ve sonrası için setRotation fonksiyonu derece cinsinden açı alır
+    sprite->setRotation(sf::degrees(aci)); 
 }
 
-// Kuşu oyun penceresine çizer.
+void Kus::zipla() {
+    hiz = ziplaGucu; // Hızı yukarı yönlü zıplatma gücüne eşitler
+}
+
 void Kus::ciz(sf::RenderWindow& pencere) {
-    pencere.draw(kusSekli);
+    pencere.draw(*sprite);
 }
 
-// Kuşun çarpışma kutusunu döndürrür.
-// İleride borularla ve zeminle çarpışma kontrolü yaparken kullanılır.
-sf::FloatRect Kus::getBounds() {
-    return kusSekli.getGlobalBounds();
+sf::FloatRect Kus::getBounds() const {
+    return sprite->getGlobalBounds(); // Çarpışma kutusunu döner
 }

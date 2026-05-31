@@ -1,6 +1,6 @@
 #include "oyun.hpp"
 
-int main() {
+int main() {// Oyun nesnesi oluşturur ve oyunu başlatır
     Oyun oyun;         
     oyun.calistir();   
     

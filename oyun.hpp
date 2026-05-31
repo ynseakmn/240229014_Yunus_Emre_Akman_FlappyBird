@@ -2,36 +2,37 @@
 #define OYUN_HPP
 
 #include <SFML/Graphics.hpp>
-#include <SFML/Window.hpp>
-#include <optional>
-#include <vector>    // Boruları bir listede tutmak için eklendi
-#include <cstdlib>   // Rastgele sayı üretmek (rand) için eklendi
-#include "bird.hpp"  // Kuş oyunda
-#include "pipe.hpp"  // Boru sınıfını oyuna dahil ettik
+#include <vector>
+#include "bird.hpp"
+#include "pipe.hpp"
 
 class Oyun {
 private:
-    sf::RenderWindow pencere; // Oyunu oynadığımız ana ekran
-    Kus kus;                  // Oyunun ana karakteri
-    
-    std::vector<Pipe> borular; // Ekranda görünen tüm boruları tutan dinamik liste
-    sf::Clock boruZamanlayici; // Yeni boru üretme süresini ölçecek saat
-    
-    bool oyunBitti;           // Oyunun bitip bitmediğini takip eder
-    int skor;                 // Oyuncunun skorunu tutacak değişken
-
-    // İŞTE EKSİK OLAN KAHRAMANLARIMIZ BURADA:
-    sf::Font font;            // Yazı tipi dosyası
-    sf::Text skorYazisi;      // Ekranda görünecek skor metni
-
-    void olaylari_isle();     // Klavye ve fare tıklamaları
-    void guncelle();          // Fiziği ve durumları hesaplıyor
-    void ciz();               // Görüntüleri yansıtıyor
-    void sifirla();           // Çarpınca oyunu baştan başlatmak için
-
+    sf::RenderWindow pencere;
+    sf::Texture* arkaPlanDoku;
+    sf::Sprite* arkaPlanSprite;
+    Kus* kus; // Kuş nesnesi pointer yapısında tutuluyor
+    std::vector<Pipe> borular;
+    sf::Clock boruZamanlayici;
+    bool oyunBitti;
+    int skor;
+    int enYuksekSkor;
+    sf::Text* enYuksekSkorYazisi;
+// Yazılar için font ve text nesneleri
+    sf::Font font;
+    sf::Text* skorYazisi;
+    sf::Text* oyunBittiYazisi;
+    sf::Text* yenidenBaslaYazisi;
+// Oyun döngüsü için gerekli fonksiyonlar
+    void olaylari_isle();
+    void guncelle();
+    void ciz();
+    void sifirla();
+// Oyun döngüsü için gerekli fonksiyonlar
 public:
-    Oyun();                   // Kurucu 
-    void calistir();          // Oyunun sonsuz döngüsünü açar
-}; 
+    Oyun();
+    ~Oyun(); // Bellek temizliği için yıkıcı fonksiyon
+    void calistir();
+};
 
 #endif
